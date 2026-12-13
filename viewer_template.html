@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of a nebula built from Gaia star data, rendered like an astrophotograph. Drag to fly around dark dust clouds, pink glowing gas and blue reflection nebulae lit by real hot stars, with thousands of real stars at their measured distances. Like a planetarium fly-through of the Orion Nebula and Horsehead region.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet observatory night, precise and calm.
+   IDEA: an astrophotograph you can step into, with a printed plate caption.
+   PICTURE: the full-window 3D render itself; text floats as small captions.
+   COLOUR and TYPE: black sky, the nebula's own pinks and blues; Manrope.
+   LAYOUT: canvas fills the screen, caption top-left, controls bottom, legend top-right. */
+:root{color-scheme:dark;--bg:#020306;--ink:#ece8f3;--dim:#9c97ad;--panel:rgba(8,9,16,.74);--line:rgba(255,255,255,.12);--acc:#ff9db5}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.cap,.leg,.bar{z-index:2}
+.cap{position:fixed;top:16px;left:16px;max-width:min(420px,calc(100vw - 32px));background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.cap p{margin:0 0 10px;color:var(--dim);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.figs div{border-top:1px solid var(--line);padding-top:6px}
+.figs b{display:block;font-size:20px;font-weight:800;color:var(--acc);white-space:nowrap}
+.figs span{font-size:13px;color:var(--dim)}
+details{margin-top:8px;font-size:13px;color:var(--dim)}
+summary{cursor:pointer;color:var(--ink);min-height:28px}
+.bar{position:fixed;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+button,.sl{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;font:600 14px Manrope,system-ui,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=false]{color:var(--dim);opacity:.75}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sl{display:flex;align-items:center;gap:8px;cursor:default}
+.sl input{width:90px;accent-color:var(--acc)}
+.leg{position:fixed;right:16px;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--dim);width:236px}
+.leg div{display:flex;gap:8px;align-items:center;margin:3px 0}
+.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.lab{position:fixed;left:0;top:0;z-index:1;font-size:13px;font-weight:600;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000,0 0 8px #000}
+.lab.sm{font-weight:400;color:var(--dim);font-size:12px}
+.lab.st{font-weight:400;color:#cfe0ff;font-size:12px}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim)}
+@media(max-width:700px){.leg{display:none}.cap{padding:12px 14px}.cap p{display:none}.figs b{font-size:17px}.sl input{width:70px}}
+</style>
+</head>
+<body>
+<div id="load">Loading the 3D view…</div>
+<canvas id="c"></canvas>
+<div class="cap">
+  <h1 id="ttl"></h1>
+  <p id="blurb"></p>
+  <div class="figs">
+    <div><b id="f1"></b><span>dimming starts (median)</span></div>
+    <div><b id="f2"></b><span>near face spans</span></div>
+    <div><b id="f3"></b><span>Gaia stars used</span></div>
+  </div>
+  <details>
+    <summary>What is measured, and what is drawn</summary>
+    <p style="margin:6px 0"><b>Measured by Gaia DR4:</b> the dark dust and the stars. For each direction, stars were lined up by distance (from parallax) and by how much dust dims them. Stars in front of a cloud are clear, stars behind it suddenly dimmed: that distance is where the cloud starts. Every star behind the cloud then says how much dust lies in front of it, mapping dark lanes finely across the sky.</p>
+    <p style="margin:6px 0"><b>Drawn from physics:</b> the glow. Gaia cannot see glowing gas, so it is drawn where the real hot stars (with published positions and distances, plus hot stars Gaia finds) would light the measured dust: pink where very hot O stars make hydrogen glow, blue where B stars light the dust. Light fades with distance squared; shadows inside the cloud are ignored.</p>
+    <p style="margin:6px 0">Each cloud distance is good to about ±20 pc; the dust is placed in a thin layer just behind it.</p>
+  </details>
+</div>
+<div class="leg">
+  <div><span class="sw" style="background:#3a1a22;border:1px solid #6b3a44"></span>Dark dust (measured)</div>
+  <div><span class="sw" style="background:#ff4a7a"></span>Glowing hydrogen (drawn)</div>
+  <div><span class="sw" style="background:#6f93ff"></span>Blue reflected light (drawn)</div>
+  <div><span class="sw" style="background:#fff2d8"></span>Gaia stars (measured)</div>
+</div>
+<div class="bar">
+  <button id="vEarth">View from Earth</button>
+  <button id="vSide">Side view</button>
+  <button id="spin" aria-pressed="false">Auto-rotate</button>
+  <button id="bDust" aria-pressed="true">Dust</button>
+  <button id="bGas" aria-pressed="true">Glow</button>
+  <button id="bStars" aria-pressed="true">Stars</button>
+  <button id="bSurf" aria-pressed="false">Where dimming starts</button>
+  <button id="bLm" aria-pressed="true">Labels</button>
+  <label class="sl">Glow <input id="glow" type="range" min="0" max="3" step="0.05" value="1"></label>
+  <label class="sl">Dust <input id="abs" type="range" min="0" max="3" step="0.05" value="1"></label>
+</div>
+<div id="labs"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const dec = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const S = D.summary;
+$('ttl').textContent = D.title;
+$('blurb').textContent = D.blurb;
+$('f1').textContent = Math.round(S.dimming_start_pc_median) + ' pc';
+$('f2').textContent = Math.round(S.dimming_start_pc_10th_percentile) + '–' + Math.round(S.dimming_start_pc_90th_percentile) + ' pc';
+$('f3').textContent = S.stars_used.toLocaleString();
+
+if (!window.THREE) { $('load').textContent = 'Could not load the 3D library (three.js). Check the internet connection and reload.'; }
+else {
+$('load').remove();
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: false, premultipliedAlpha: true});
+const dpr = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(dpr);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020306);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 20000);
+camera.up.set(...D.up);                      // celestial north is up, as in a photo
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.autoRotateSpeed = 0.5;
+controls.maxDistance = 3000;
+
+// ---- one sorted point cloud: dust absorbs, gas and stars emit -------------
+const P = D.pts;
+const p16 = dec(P.pos, Int16Array), N = p16.length / 3, pos = new Float32Array(p16.length);
+for (let i = 0; i < p16.length; i++) pos[i] = p16[i] / D.scale;
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('rgba', new THREE.BufferAttribute(dec(P.rgba, Uint8Array), 4, true));
+geo.setAttribute('psize', new THREE.BufferAttribute(new Float32Array(dec(P.size, Uint8Array)), 1));
+geo.setAttribute('cat', new THREE.BufferAttribute(new Float32Array(dec(P.cat, Uint8Array)), 1));
+const order = new Uint32Array(N); for (let i = 0; i < N; i++) order[i] = i;
+const idxAttr = new THREE.BufferAttribute(order, 1); idxAttr.setUsage(THREE.DynamicDrawUsage);
+geo.setIndex(idxAttr);
+const U = {uScale: {value: 500}, uDpr: {value: dpr}, uGlow: {value: 1}, uAbs: {value: 1}, uShow: {value: new THREE.Vector3(1, 1, 1)}};
+const mat = new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+  blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  vertexShader: `
+    attribute vec4 rgba; attribute float psize; attribute float cat;
+    uniform float uScale, uDpr; uniform vec3 uShow;
+    varying vec4 vCol; varying float vStar, vFade, vCat;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      float show = cat < 0.5 ? uShow.x : (cat < 1.5 ? uShow.y : uShow.z);
+      float ps; vFade = 1.0;
+      if (psize >= 128.0) { ps = (psize - 128.0) / 5.0 * uDpr; vStar = 1.0; }
+      else {
+        ps = psize * 0.05 * uScale / max(-mv.z, 0.01); vStar = 0.0;
+        if (ps < 1.5) { vFade = ps * ps / 2.25; ps = 1.5; }   // keep total light when tiny
+        ps = min(ps, 120.0);
+      }
+      gl_PointSize = show > 0.5 ? ps : 0.0;
+      vCol = rgba; vCat = cat;
+    }`,
+  fragmentShader: `
+    uniform float uGlow, uAbs;
+    varying vec4 vCol; varying float vStar, vFade, vCat;
+    void main() {
+      vec2 c = gl_PointCoord * 2.0 - 1.0; float r2 = dot(c, c);
+      if (r2 > 1.0) discard;
+      float f = vStar > 0.5 ? exp(-r2 * 10.0) + 0.18 * exp(-r2 * 2.5) : exp(-r2 * 3.0) * (1.0 - r2);
+      float g = vCat < 1.5 ? uGlow : 1.0;
+      gl_FragColor = vec4(vCol.rgb * f * g * vFade, vCol.a * f * uAbs * 0.15 * vFade);
+    }`
+});
+const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+// Back-to-front counting sort along the view direction, when the camera moves.
+const NB = 8192, counts = new Uint32Array(NB), keys = new Uint16Array(N), dep = new Float32Array(N);
+const lastM = new THREE.Matrix4(), fwd = new THREE.Vector3();
+function sortPoints() {
+  camera.getWorldDirection(fwd);
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z, fx = fwd.x, fy = fwd.y, fz = fwd.z;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0, j = 0; i < N; i++, j += 3) { const d = (pos[j] - cx) * fx + (pos[j + 1] - cy) * fy + (pos[j + 2] - cz) * fz; dep[i] = d; if (d < lo) lo = d; if (d > hi) hi = d; }
+  const k = (NB - 1) / Math.max(hi - lo, 1e-6);
+  counts.fill(0);
+  for (let i = 0; i < N; i++) { const b = (NB - 1) - ((dep[i] - lo) * k | 0); keys[i] = b; counts[b]++; }
+  for (let b = 0, s = 0; b < NB; b++) { const c = counts[b]; counts[b] = s; s += c; }
+  for (let i = 0; i < N; i++) order[counts[keys[i]]++] = i;
+  idxAttr.needsUpdate = true;
+}
+
+// ---- near-face sheet, Sun, labels -----------------------------------------
+const sg = new THREE.BufferGeometry();
+const s16 = dec(D.surf.pos, Int16Array), spos = new Float32Array(s16.length);
+for (let i = 0; i < s16.length; i++) spos[i] = s16[i] / D.scale;
+sg.setAttribute('position', new THREE.BufferAttribute(spos, 3));
+sg.setIndex(new THREE.BufferAttribute(dec(D.surf.idx, Uint32Array), 1));
+const surf = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({color: 0x8fd3ff, wireframe: true, transparent: true, opacity: 0.22, depthTest: false}));
+surf.visible = false; surf.renderOrder = 2; scene.add(surf);
+
+const C = new THREE.Vector3(...D.centre), sun = C.clone().negate(), dirC = C.clone().normalize(), dC = C.length();
+const lm = new THREE.Group(); lm.renderOrder = 3; scene.add(lm);
+const labels = [];
+const addLabel = (text, v, cls, grp) => { const e = document.createElement('div'); e.className = 'lab' + (cls ? ' ' + cls : ''); e.textContent = text; $('labs').appendChild(e); labels.push({e, v, grp}); };
+const sunLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([sun, dirC.clone().multiplyScalar(-40)]), new THREE.LineDashedMaterial({color: 0xffd27a, dashSize: 6, gapSize: 6, transparent: true, opacity: 0.4, depthTest: false}));
+sunLine.computeLineDistances(); lm.add(sunLine);
+const sunDot = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({color: 0xffd27a, depthTest: false}));
+sunDot.position.copy(sun); lm.add(sunDot);
+addLabel('Sun', sun, '', lm);
+const ticks = {visible: true};
+for (let d = 100; d < dC - 50; d += 100) addLabel(d + ' pc from Sun', dirC.clone().multiplyScalar(d).sub(C), 'sm', {get visible() { return ticks.visible && lm.visible; }});
+for (const m of D.landmarks) addLabel(m.name + ' · ' + Math.round(m.d) + ' pc', new THREE.Vector3(...m.dir).multiplyScalar(m.d).sub(C), '', lm);
+for (const m of D.lights) addLabel(m.name, new THREE.Vector3(...m.dir).multiplyScalar(m.d).sub(C), 'st', lm);
+
+// ---- views ------------------------------------------------------------------
+const catArr = geo.getAttribute('cat').array, rr = [];
+for (let i = 0; i < N; i += 20) if (catArr[i] === 0) rr.push(Math.hypot(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]));
+rr.sort((a, b) => a - b);
+const R = Math.max(rr[Math.floor(rr.length * 0.8)], 10);
+function setFov(f) { camera.fov = f; camera.updateProjectionMatrix(); resize(); }
+function earthView() {
+  setFov(D.skyFov); camera.position.copy(sun); controls.target.set(...D.skyTarget); ticks.visible = false; controls.update();
+}
+function sideView() {
+  setFov(45);
+  // same patch as "View from Earth", seen from 90 degrees to the side
+  const T = new THREE.Vector3(...D.skyTarget), dT = T.clone().add(C).length();
+  const half = dT * Math.tan(THREE.MathUtils.degToRad(D.skyFov) / 2);
+  const side = new THREE.Vector3().crossVectors(dirC, camera.up).normalize();
+  camera.position.copy(T).addScaledVector(side, Math.min(half * 3.2, R * 2.4));
+  controls.target.copy(T); ticks.visible = true; controls.update();
+}
+
+const tog = (id, fn) => $(id).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on); });
+tog('bDust', on => U.uShow.value.x = on ? 1 : 0);
+tog('bGas', on => U.uShow.value.y = on ? 1 : 0);
+tog('bStars', on => U.uShow.value.z = on ? 1 : 0);
+tog('bSurf', on => surf.visible = on);
+tog('bLm', on => lm.visible = on);
+tog('spin', on => controls.autoRotate = on);
+$('vEarth').addEventListener('click', earthView);
+$('vSide').addEventListener('click', sideView);
+$('glow').addEventListener('input', e => U.uGlow.value = +e.target.value);
+$('abs').addEventListener('input', e => U.uAbs.value = +e.target.value);
+controls.addEventListener('start', () => { ticks.visible = true; });
+
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  U.uScale.value = h * dpr / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+}
+addEventListener('resize', resize); resize();
+earthView();
+
+const v = new THREE.Vector3();
+function frame() {
+  controls.update();
+  if (!lastM.equals(camera.matrixWorld)) { sortPoints(); lastM.copy(camera.matrixWorld); }
+  renderer.render(scene, camera);
+  const w = innerWidth, h = innerHeight, placed = [];
+  for (const L of labels) {
+    v.copy(L.v).project(camera);
+    const show = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && (!L.grp || L.grp.visible);
+    L.e.style.display = show ? '' : 'none';
+    if (!show) continue;
+    const x = (v.x + 1) / 2 * w + 8, wd = L.e.offsetWidth || 120;
+    let y = (1 - v.y) / 2 * h;
+    for (let t = 0; t < 8; t++) {
+      const hit = placed.find(p => x < p.x + p.w && p.x < x + wd && Math.abs(p.y - y) < 16);
+      if (!hit) break;
+      y = hit.y + 17;
+    }
+    placed.push({x, y, w: wd});
+    L.e.style.transform = `translate(${x}px,${y}px) translateY(-50%)`;
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+}
+}
+</script>
+</body>
+</html>
+
+
+

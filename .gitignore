@@ -1,0 +1,18 @@
+﻿# Python environment and caches (recreate with pip)
+.venv/
+venv/
+__pycache__/
+*.pyc
+# local tool settings
+.claude/
+# run-time files
+*.log
+*.pid
+progress.json
+state.json
+*.tmp
+# large downloads and generated results
+data/
+output/
+viewer/
+

@@ -1,0 +1,142 @@
+{
+  "_help": "One entry per nebula. Sky box is in galactic coordinates (degrees). l_min may be negative to wrap across l=0. d_min/d_max bracket the cloud in parsecs (use roughly 0.4x to 2.2x the expected distance). landmarks are directions only (l, b): the viewer draws each as a sight-line from the Sun, so the data alone decides where along that line the dust sits.",
+
+  "orion_a": {
+    "title": "Orion A molecular cloud",
+    "blurb": "The giant dust cloud behind the Orion Nebula (M42). Gaia shows it is not a flat smudge on the sky but a ~90 pc long filament: its head, where the Orion Nebula sits, is nearest to us and its tail runs away from the Sun.",
+    "l_min": 203.5, "l_max": 217.0,
+    "b_min": -21.5, "b_max": -17.0,
+    "d_min": 150, "d_max": 900,
+    "pixel_deg": 0.2,
+    "beam_deg": 0.25,
+    "colours": ["#3a0d2e", "#b8325a", "#ff8c5a", "#ffe3b0"],
+    "landmarks": [
+      {"name": "Orion Nebula (M42)", "l": 209.01, "b": -19.38},
+      {"name": "L1641-S", "l": 212.5, "b": -19.6},
+      {"name": "Tail (L1647)", "l": 215.5, "b": -19.5}
+    ]
+  },
+
+  "orion": {
+    "title": "Orion's sword and belt nebulae",
+    "blurb": "The Orion A and Orion B dust clouds: the Orion Nebula (M42) at the head of Orion A, and the Flame and Horsehead nebulae in Orion B beside the belt star Alnitak. The dust is measured from Gaia; the glow is drawn where the real hot stars would light it.",
+    "l_min": 203.5, "l_max": 217.0,
+    "b_min": -21.5, "b_max": -13.5,
+    "d_min": 150, "d_max": 900,
+    "pixel_deg": 0.15,
+    "beam_deg": 0.22,
+    "render": "photo",
+    "hii_spheres": false,
+    "colours": ["#2a0f1a", "#7a2340", "#e0567a", "#ffd2dc"],
+    "landmarks": [
+      {"name": "Orion Nebula (M42)", "l": 209.01, "b": -19.38},
+      {"name": "Running Man (NGC 1977)", "l": 208.45, "b": -19.0},
+      {"name": "Horsehead", "l": 206.95, "b": -16.62},
+      {"name": "Flame (NGC 2024)", "l": 206.53, "b": -16.36},
+      {"name": "M78", "l": 205.35, "b": -14.33},
+      {"name": "Orion A tail", "l": 215.5, "b": -19.5}
+    ],
+    "_lights_help": "Hot stars that light the gas. ra/dec J2000; d in pc from the literature (these stars are too bright for good Gaia parallaxes). kind O = ionises gas (pink emission), B = lights dust (blue reflection). power is a relative brightness.",
+    "lights": [
+      {"name": "θ¹ Ori C (Trapezium)", "ra": "05h35m16.46s", "dec": "-05d23m22.8s", "d": 390, "mag": 5.1, "kind": "O", "power": 10},
+      {"name": "ι Ori", "ra": "05h35m25.98s", "dec": "-05d54m35.6s", "d": 410, "mag": 2.8, "kind": "O", "power": 2.5},
+      {"name": "42 Ori", "ra": "05h35m23.2s", "dec": "-04d50m18s", "d": 390, "mag": 4.6, "kind": "B", "power": 2},
+      {"name": "σ Ori", "ra": "05h38m44.8s", "dec": "-02d36m00s", "d": 387, "mag": 3.8, "kind": "O", "power": 4},
+      {"name": "Alnitak (ζ Ori)", "ra": "05h40m45.5s", "dec": "-01d56m34s", "d": 380, "mag": 1.8, "kind": "O", "power": 6},
+      {"name": "HD 37903", "ra": "05h41m38.4s", "dec": "-02d15m33s", "d": 400, "mag": 7.8, "kind": "B", "power": 1.2},
+      {"name": "HD 38563", "ra": "05h46m45s", "dec": "+00d04m46s", "d": 400, "mag": 10.0, "kind": "B", "power": 1.2},
+      {"name": "Alnilam (ε Ori)", "ra": "05h36m12.8s", "dec": "-01d12m07s", "d": 600, "mag": 1.7, "kind": "B", "power": 0, "star_only": true},
+      {"name": "Mintaka (δ Ori)", "ra": "05h32m00.4s", "dec": "-00d17m57s", "d": 380, "mag": 2.2, "kind": "B", "power": 0, "star_only": true}
+    ]
+  },
+
+  "horsehead": {
+    "title": "Horsehead Nebula and the Orion B cloud",
+    "blurb": "The Horsehead is a pillar of dust at the edge of the Orion B cloud, seen in silhouette against the glowing curtain IC 434, which the hot star σ Orionis lights up. Beside it, Alnitak lights the Flame Nebula. The dust is measured from Gaia; the glow is drawn where the real hot stars would light it.",
+    "l_min": 202.0, "l_max": 209.5,
+    "b_min": -18.5, "b_max": -11.0,
+    "d_min": 150, "d_max": 900,
+    "pixel_deg": 0.12,
+    "beam_deg": 0.18,
+    "fine_deg": 0.03,
+    "fine_r": 0.05,
+    "colours": ["#200a0c", "#6a1a22", "#e0403c", "#ffd8c8"],
+    "glow_rgb": [1.0, 0.13, 0.17],
+    "core_rgb": [1.0, 0.78, 0.62],
+    "landmarks": [
+      {"name": "Horsehead (Barnard 33)", "l": 206.95, "b": -16.62},
+      {"name": "Flame (NGC 2024)", "l": 206.53, "b": -16.36},
+      {"name": "NGC 2023", "l": 206.86, "b": -16.55},
+      {"name": "M78 (NGC 2068)", "l": 205.35, "b": -14.33},
+      {"name": "NGC 2071", "l": 205.11, "b": -14.11}
+    ],
+    "lights": [
+      {"name": "σ Ori", "ra": "05h38m44.8s", "dec": "-02d36m00s", "d": 387, "mag": 3.8, "kind": "O", "power": 4},
+      {"name": "Alnitak (ζ Ori)", "ra": "05h40m45.5s", "dec": "-01d56m34s", "d": 380, "mag": 1.8, "kind": "O", "power": 6},
+      {"name": "HD 37903", "ra": "05h41m38.4s", "dec": "-02d15m33s", "d": 400, "mag": 7.8, "kind": "B", "power": 1.2},
+      {"name": "HD 38563", "ra": "05h46m45s", "dec": "+00d04m46s", "d": 400, "mag": 10.0, "kind": "B", "power": 1.2},
+      {"name": "Alnilam (ε Ori)", "ra": "05h36m12.8s", "dec": "-01d12m07s", "d": 600, "mag": 1.7, "kind": "B", "power": 0, "star_only": true},
+      {"name": "Mintaka (δ Ori)", "ra": "05h32m00.4s", "dec": "-00d17m57s", "d": 380, "mag": 2.2, "kind": "B", "power": 0, "star_only": true}
+    ]
+  },
+
+  "rho_ophiuchi": {
+    "title": "Rho Ophiuchi cloud complex",
+    "blurb": "One of the closest star-forming clouds, with long dark streamers trailing to the north-east.",
+    "l_min": -10.0, "l_max": 2.0,
+    "b_min": 12.0, "b_max": 22.0,
+    "d_min": 60, "d_max": 400,
+    "pixel_deg": 0.2,
+    "beam_deg": 0.25,
+    "colours": ["#10203a", "#3361a8", "#e0a040", "#fff2c8"],
+    "landmarks": [
+      {"name": "Rho Oph A core", "l": 353.1, "b": 16.9},
+      {"name": "Antares", "l": 351.95, "b": 15.06}
+    ]
+  },
+
+  "taurus": {
+    "title": "Taurus molecular cloud",
+    "blurb": "A wide, filamentary nearby cloud: the classic dark nebulae of Barnard's Taurus plates.",
+    "l_min": 165.0, "l_max": 180.0,
+    "b_min": -20.0, "b_max": -10.0,
+    "d_min": 60, "d_max": 400,
+    "pixel_deg": 0.25,
+    "beam_deg": 0.3,
+    "colours": ["#0d1b2a", "#415a77", "#c08552", "#f5e6c8"],
+    "landmarks": [
+      {"name": "TMC-1", "l": 174.4, "b": -13.4},
+      {"name": "B213/L1495", "l": 169.5, "b": -16.0}
+    ]
+  },
+
+  "california": {
+    "title": "California molecular cloud",
+    "blurb": "The dark cloud behind the California Nebula (NGC 1499), a long filament seen nearly edge-on.",
+    "l_min": 155.0, "l_max": 168.0,
+    "b_min": -12.0, "b_max": -5.0,
+    "d_min": 200, "d_max": 900,
+    "pixel_deg": 0.2,
+    "beam_deg": 0.25,
+    "colours": ["#2b0a0a", "#a12b2b", "#f07850", "#ffe0c0"],
+    "landmarks": [
+      {"name": "NGC 1499", "l": 160.6, "b": -12.0},
+      {"name": "L1482", "l": 160.5, "b": -9.0}
+    ]
+  },
+
+  "lupus": {
+    "title": "Lupus dark clouds",
+    "blurb": "A chain of nearby dark clouds on the edge of the Scorpius-Centaurus association.",
+    "l_min": 335.0, "l_max": 345.0,
+    "b_min": 5.0, "b_max": 18.0,
+    "d_min": 60, "d_max": 400,
+    "pixel_deg": 0.25,
+    "beam_deg": 0.3,
+    "colours": ["#101820", "#2a6f6f", "#d8a35d", "#fff1d0"],
+    "landmarks": [
+      {"name": "Lupus 1", "l": 338.9, "b": 16.5},
+      {"name": "Lupus 3", "l": 339.5, "b": 9.4}
+    ]
+  }
+}
