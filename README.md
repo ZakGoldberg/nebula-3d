@@ -59,3 +59,17 @@ Ready to go: `rho_ophiuchi`, `taurus`, `california`, `lupus`.
   layer (about 7 pc) behind that face; that thickness is assumed.
 - Stars behind very thick dust are too faint for Gaia, so the densest cores
   are under-sampled.
+
+## Figures for Wikipedia
+
+`make_wiki_figure.py <name>` makes a two-panel figure of the measured dust only
+(sky map coloured by distance, and a top-down view) in `output\wikimedia\`.
+See `publishing\WIKIMEDIA.md` for uploading it.
+
+## Citing and licence
+
+Code: MIT (see `LICENSE`). If you use it, please cite it (see `CITATION.cff`).
+Gaia data: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. This work has made use of data from
+the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia),
+processed by the Gaia Data Processing and Analysis Consortium (DPAC).
+

@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "nebula-3d: 3D shapes of nebulae from Gaia DR4 star dimming"
+abstract: >-
+  Builds 3D models of nearby dusty nebulae and molecular clouds from Gaia DR4.
+  Along each sight-line, stars are ordered by parallax distance and the jump in
+  extinction (A_G) marks the near face of the cloud; stars behind the cloud then
+  map the dust column at finer resolution. Outputs check plots, a 3D dust grid
+  and a self-contained WebGL viewer that draws the measured dust and stars, plus
+  a clearly labelled physical model of the glow from known hot stars.
+type: software
+authors:
+  - family-names: Plant
+    given-names: Benjamin
+license: MIT
+version: 1.0.0
+date-released: 2026-12-15
+repository-code: "https://github.com/ZakGoldberg/nebula-3d"
+keywords:
+  - Gaia
+  - interstellar extinction
+  - 3D dust mapping
+  - molecular clouds
+  - Orion
+  - visualization
+references:
+  - type: data
+    title: "Gaia Data Release 4"
+    authors:
+      - name: "Gaia Collaboration"
+    notes: "Data: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO"
